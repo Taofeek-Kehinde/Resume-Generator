@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="favicon.png" type="image/x-icon">
+    <title>Resume/CV Generator | PDF Download</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            bottom: -5px;
+            left: 0;
+            border-radius: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .content-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .form-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        .preview-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            animation: slideInRight 0.8s ease-out;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #4b6cb7;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4b6cb7;
+            box-shadow: 0 0 0 3px rgba(75, 108, 183, 0.1);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.active {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+
+        .preview-container {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 25px;
+            min-height: 500px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+            overflow: auto;
+        }
+
+        .resume-preview {
+            background-color: white;
+            min-height: 100%;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .resume-header {
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #4b6cb7;
+        }
+
+        .name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .title {
+            font-size: 1.3rem;
+            color: #4b6cb7;
+            margin-bottom: 15px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 0.9rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .resume-section {
+            margin-bottom: 25px;
+        }
+
+        .resume-section h3 {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .resume-section h3 i {
+            font-size: 1.1rem;
+        }
+
+        .date {
+            color: #666;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .download-section {
+            text-align: center;
+            padding: 30px 0;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .download-btn {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(75, 108, 183, 0.4);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(75, 108, 183, 0.5);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+        }
+
+        /* Animations */
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes colorCycle {
+            0% { color: #4b6cb7; }
+            25% { color: #182848; }
+            50% { color: #2c3e50; }
+            75% { color: #4b6cb7; }
+            100% { color: #182848; }
+        }
+
+        .animated-text {
+            animation: colorCycle 8s infinite;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .form-section, .preview-section {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Resume/CV Generator</h1>
+            <p class="subtitle animated-text">Fill out the form and download your professional resume as PDF</p>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="form-section">
+                <h2 class="section-title"><i class="fas fa-edit"></i> Personal Information</h2>
+                
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Taofeek Kehinde" value="Taofeek Kehinde">
+                </div>
+                
+                <div class="form-group">
+                    <label for="jobTitle">Professional Title</label>
+                    <input type="text" id="jobTitle" placeholder="Software Developer" value="Senior Software Developer">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Ktaofeek015@gmail.com" value="Ktaofeek015@gmail.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="+2348 11982-5334" value="2348 11982-5334">
+                </div>
+                
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" placeholder="City State Country" value="Eti-Osa Ikoyi Lagos State Nigeria">
+                </div>
+                
+                <div class="form-group">
+                    <label for="linkedin">LinkedIn Profile</label>
+                    <input type="text" id="linkedin" placeholder="https://www.linkedin.com/in/username" value="https://www.linkedin.com/in/taofeek-kehinde-438553249/">
+                </div>
+                
+                <div class="form-group">
+                    <label for="github">GitHub Profile</label>
+                    <input type="text" id="github" placeholder="github.com/username" value="https://github.com/Taofeek-Kehinde">
+                </div>
+                
+                <h2 class="section-title" style="margin-top: 30px;"><i class="fas fa-graduation-cap"></i> Education</h2>
+                
+                <div class="form-group">
+                    <label for="education">Education Details</label>
+                    <textarea id="education">Bachelor of Science in Computer Science
+Aptech Computer Education, 2020-2026
+GPA: 3.8/4.0
+
+Master of Science in Software Engineering
+MIT, 2018-2020
+GPA: 3.9/4.0</textarea>
+                </div>
+                
+                <h2 class="section-title" style="margin-top: 30px;"><i class="fas fa-briefcase"></i> Work Experience</h2>
+                
+                <div class="form-group">
+                    <label for="experience">Work Experience</label>
+                    <textarea id="experience">Senior Software Developer
+Tech Solutions Inc., San Francisco, CA | 2020-Present
+- Lead development of cloud-based applications
+- Manage a team of 5 developers
+- Implemented CI/CD pipelines reducing deployment time by 40%
+
+Software Developer
+Innovate Co., Seattle, WA | 2018-2020
+- Developed responsive web applications using React
+- Collaborated with UX designers to improve user experience
+- Reduced page load time by 30% through optimization</textarea>
+                </div>
+                
+                <h2 class="section-title" style="margin-top: 30px;"><i class="fas fa-code"></i> Skills</h2>
+                
+                <div class="form-group">
+                    <label for="skills">Skills (comma separated)</label>
+                    <input type="text" id="skills" placeholder="JavaScript, React, Node.js, Python" value="JavaScript, React, Node.js, Python, Docker, AWS, Git, Agile Methodologies">
+                </div>
+                
+                <h2 class="section-title" style="margin-top: 30px;"><i class="fas fa-palette"></i> Resume Color</h2>
+                
+                <div class="color-picker">
+                    <div class="color-option active" style="background-color: #4b6cb7;" data-color="#4b6cb7"></div>
+                    <div class="color-option" style="background-color: #2c3e50;" data-color="#2c3e50"></div>
+                    <div class="color-option" style="background-color: #27ae60;" data-color="#27ae60"></div>
+                    <div class="color-option" style="background-color: #8e44ad;" data-color="#8e44ad"></div>
+                    <div class="color-option" style="background-color: #e74c3c;" data-color="#e74c3c"></div>
+                    <div class="color-option" style="background-color: #f39c12;" data-color="#f39c12"></div>
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <h2 class="section-title"><i class="fas fa-file-alt"></i> Resume Preview</h2>
+                <div class="preview-container">
+                    <div class="resume-preview" id="resumePreview">
+                        <!-- Resume preview will be dynamically generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="download-section">
+            <button class="download-btn" id="downloadBtn">
+                <i class="fas fa-download"></i> Download as PDF
+            </button>
+        </div>
+        
+        <div class="footer">
+            <p>Resume/CV Generator &copy; 2023 | All data is processed locally in your browser</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const formInputs = document.querySelectorAll('input, textarea, select');
+        const colorOptions = document.querySelectorAll('.color-option');
+        const resumePreview = document.getElementById('resumePreview');
+        const downloadBtn = document.getElementById('downloadBtn');
+        
+        // Current selected color
+        let selectedColor = '#4b6cb7';
+        
+        // Update resume preview on input change
+        formInputs.forEach(input => {
+            input.addEventListener('input', updateResumePreview);
+        });
+        
+        // Color picker functionality
+        colorOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove active class from all color options
+                colorOptions.forEach(opt => opt.classList.remove('active'));
+                
+                // Add active class to clicked option
+                this.classList.add('active');
+                
+                // Update selected color
+                selectedColor = this.getAttribute('data-color');
+                
+                // Update resume preview with new color
+                updateResumePreview();
+            });
+        });
+        
+        // Function to update resume preview
+        function updateResumePreview() {
+            // Get form values
+            const fullName = document.getElementById('fullName').value || 'Your Name';
+            const jobTitle = document.getElementById('jobTitle').value || 'Professional Title';
+            const email = document.getElementById('email').value || 'email@example.com';
+            const phone = document.getElementById('phone').value || '2348 11982-5334';
+            const address = document.getElementById('address').value || 'Eti-Osa Lagos Nigeria';
+            const linkedin = document.getElementById('linkedin').value || 'linkedin.com/in/username';
+            const github = document.getElementById('github').value || 'github.com/username';
+            const education = document.getElementById('education').value || 'Education details will appear here';
+            const experience = document.getElementById('experience').value || 'Work experience will appear here';
+            const skills = document.getElementById('skills').value || 'Skills will appear here';
+            
+            // Create resume preview HTML
+            const resumeHTML = `
+                <div class="resume-header" style="border-bottom-color: ${selectedColor}">
+                    <h1 class="name">${fullName}</h1>
+                    <h2 class="title" style="color: ${selectedColor}">${jobTitle}</h2>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-envelope" style="color: ${selectedColor}"></i>
+                            <span>${email}</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone" style="color: ${selectedColor}"></i>
+                            <span>${phone}</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt" style="color: ${selectedColor}"></i>
+                            <span>${address}</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fab fa-linkedin" style="color: ${selectedColor}"></i>
+                            <span>${linkedin}</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fab fa-github" style="color: ${selectedColor}"></i>
+                            <span>${github}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="resume-section">
+                    <h3><i class="fas fa-graduation-cap" style="color: ${selectedColor}"></i> Education</h3>
+                    <div class="education-content">
+                        ${education.replace(/\n/g, '<br>')}
+                    </div>
+                </div>
+                
+                <div class="resume-section">
+                    <h3><i class="fas fa-briefcase" style="color: ${selectedColor}"></i> Work Experience</h3>
+                    <div class="experience-content">
+                        ${experience.replace(/\n/g, '<br>')}
+                    </div>
+                </div>
+                
+                <div class="resume-section">
+                    <h3><i class="fas fa-code" style="color: ${selectedColor}"></i> Skills</h3>
+                    <div class="skills-content">
+                        ${skills.split(',').map(skill => `<span class="skill-tag" style="background-color: ${selectedColor}20; color: ${selectedColor}; border: 1px solid ${selectedColor}40; padding: 5px 10px; border-radius: 20px; display: inline-block; margin: 5px 5px 5px 0;">${skill.trim()}</span>`).join('')}
+                    </div>
+                </div>
+                
+                <div class="resume-section">
+                    <h3><i class="fas fa-user" style="color: ${selectedColor}"></i> Summary</h3>
+                    <p>Professional and dedicated ${jobTitle} with extensive experience in software development and team leadership. Passionate about creating efficient, scalable solutions and mentoring junior developers.</p>
+                </div>
+            `;
+            
+            // Update preview container
+            resumePreview.innerHTML = resumeHTML;
+        }
+        
+        // Function to download resume as PDF
+        async function downloadResumeAsPDF() {
+            try {
+                // Change button text to show loading
+                downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF...';
+                downloadBtn.disabled = true;
+                
+                // Use html2canvas to capture the resume preview
+                const canvas = await html2canvas(resumePreview, {
+                    scale: 2, // Higher quality
+                    useCORS: true,
+                    logging: false
+                });
+                
+                // Create PDF using jsPDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                // Calculate dimensions for PDF
+                const imgWidth = 210; // A4 width in mm
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                // Add image to PDF
+                const imgData = canvas.toDataURL('image/png');
+                pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                
+                // Save the PDF
+                pdf.save('resume.pdf');
+                
+                // Reset button text
+                downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download as PDF';
+                downloadBtn.disabled = false;
+                
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                alert('Error generating PDF. Please try again.');
+                
+                // Reset button text
+                downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download as PDF';
+                downloadBtn.disabled = false;
+            }
+        }
+        
+        // Add click event to download button
+        downloadBtn.addEventListener('click', downloadResumeAsPDF);
+        
+        // Initialize resume preview on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateResumePreview();
+            
+            // Add animation to subtitle text
+            const subtitle = document.querySelector('.subtitle');
+            let colorIndex = 0;
+            const colors = ['#4b6cb7', '#182848', '#2c3e50', '#4b6cb7'];
+            
+            setInterval(() => {
+                subtitle.style.color = colors[colorIndex];
+                colorIndex = (colorIndex + 1) % colors.length;
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
